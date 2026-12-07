@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://ais-pre-npp723h5uaaspb5tagmckc-963713693593.asia-east1.run.app">
+  <a href="https://nh-44-roadways-first-person-bus-ride-90968592105.asia-east1.run.app/">
     <strong>Live App</strong>
   </a>
   &nbsp;·&nbsp;
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <code>https://ais-pre-npp723h5uaaspb5tagmckc-963713693593.asia-east1.run.app</code>
+  <code>https://nh-44-roadways-first-person-bus-ride-90968592105.asia-east1.run.app/</code>
 </p>
 
 ---

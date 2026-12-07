@@ -9,6 +9,10 @@ export interface ProceduralTextureSet {
   cassetteDeckMap: THREE.CanvasTexture;
   gaugeClusterMap: THREE.CanvasTexture;
   truckBackArtMap: THREE.CanvasTexture;
+  truckSideAdMap: THREE.CanvasTexture;
+  roadAdStencilMap: THREE.CanvasTexture;
+  medianAdMap: THREE.CanvasTexture;
+  billboardMaps: THREE.CanvasTexture[];
   dhabaSignMap: THREE.CanvasTexture;
   milestoneMap: THREE.CanvasTexture;
   gantrySignMap: THREE.CanvasTexture;
@@ -634,21 +638,552 @@ function createTruckBackArtTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.fillText('PLEASE', 376, 224);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('USE DIPPER AT NIGHT', 256, 288);
+  ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('USE DIPPER AT NIGHT', 256, 286);
 
-  ctx.fillStyle = '#f6b93b';
-  ctx.fillRect(42, 344, 428, 56);
-  ctx.fillStyle = '#1e272e';
-  ctx.font = '700 30px "JetBrains Mono", monospace';
-  ctx.fillText('HR 55  AG  4409', 256, 383);
+  // High-contrast GitHub support ad banner painted across lower truck rear
+  ctx.fillStyle = '#10141c';
+  ctx.fillRect(38, 326, 436, 86);
+  ctx.strokeStyle = '#ffd369';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(38, 326, 436, 86);
+
+  ctx.fillStyle = '#ff9f43';
+  ctx.font = '700 18px "Outfit", sans-serif';
+  ctx.fillText('★ SUPPORT ON ★', 256, 355);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 28px "JetBrains Mono", monospace';
+  ctx.fillText('GITHUB/divyamsharma184', 256, 392);
 
   for (let x = 42; x < 470; x += 48) {
     ctx.fillStyle = (x / 48) % 2 === 0 ? '#eb2f06' : '#f5f6fa';
-    ctx.fillRect(x, 418, 48, 38);
+    ctx.fillRect(x, 424, 48, 34);
   }
 
   return finalizeTexture(c, maxAniso, true);
+}
+
+function drawGitHubBadge(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // Outer glowing ring & dark disc
+  ctx.fillStyle = '#0d1117';
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd369';
+  ctx.lineWidth = Math.max(3, r * 0.08);
+  ctx.stroke();
+
+  // Stylized GitHub silhouette cat ears + head + shoulders
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(0, -r * 0.06, r * 0.44, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Left & right cat ears
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.36, -r * 0.25);
+  ctx.lineTo(-r * 0.42, -r * 0.56);
+  ctx.lineTo(-r * 0.12, -r * 0.44);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(r * 0.36, -r * 0.25);
+  ctx.lineTo(r * 0.42, -r * 0.56);
+  ctx.lineTo(r * 0.12, -r * 0.44);
+  ctx.closePath();
+  ctx.fill();
+
+  // Torso base
+  ctx.beginPath();
+  ctx.ellipse(0, r * 0.52, r * 0.38, r * 0.4, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+
+  // Subtle curved tail
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = r * 0.11;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.22, r * 0.48);
+  ctx.quadraticCurveTo(-r * 0.52, r * 0.42, -r * 0.48, r * 0.2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function createTruckSideAdTexture(maxAniso: number): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 384;
+  const ctx = c.getContext('2d')!;
+
+  // Rich Indian truck-art painted side board gradient
+  const bg = ctx.createLinearGradient(0, 0, 1024, 384);
+  bg.addColorStop(0, '#131d47');
+  bg.addColorStop(0.5, '#2b124c');
+  bg.addColorStop(1, '#85193c');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1024, 384);
+
+  // Subtle diagonal festive rays
+  ctx.fillStyle = 'rgba(255, 196, 61, 0.08)';
+  for (let i = -300; i < 1200; i += 96) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i + 44, 0);
+    ctx.lineTo(i - 90, 384);
+    ctx.lineTo(i - 134, 384);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Ornamental gold & turquoise truck-art borders
+  ctx.strokeStyle = '#f6b93b';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(12, 12, 1000, 360);
+  ctx.strokeStyle = '#00d2d3';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(26, 26, 972, 332);
+
+  // Marigold dot accents along top & bottom trim
+  for (let x = 52; x <= 972; x += 46) {
+    ctx.fillStyle = (x / 46) % 2 === 0 ? '#ff9f43' : '#feca57';
+    ctx.beginPath();
+    ctx.arc(x, 42, 6, 0, Math.PI * 2);
+    ctx.arc(x, 342, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // GitHub Emblem on left
+  drawGitHubBadge(ctx, 134, 192, 68);
+
+  // Bold high-contrast advertisement copy
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#feca57';
+  ctx.font = '700 40px "Outfit", sans-serif';
+  ctx.fillText('SUPPORT ON', 238, 132);
+
+  // Slight dark drop shadow for roadside legibility
+  ctx.font = '800 54px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#090910';
+  ctx.fillText('GITHUB/divyamsharma184', 241, 214);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('GITHUB/divyamsharma184', 238, 211);
+
+  // Vibrant saffron ribbon pill below
+  ctx.fillStyle = '#ff9f43';
+  ctx.fillRect(238, 248, 710, 50);
+  ctx.fillStyle = '#18100a';
+  ctx.font = '700 25px "Outfit", sans-serif';
+  ctx.fillText('ALL INDIA OPEN SOURCE PERMIT  ·  STAR & SUPPORT ★', 260, 281);
+
+  return finalizeTexture(c, maxAniso, true);
+}
+
+function createRoadAdStencilTexture(maxAniso: number): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+
+  ctx.clearRect(0, 0, 1024, 512);
+
+  // Painted highway thermo-plastic lane marking box
+  ctx.strokeStyle = 'rgba(255, 209, 102, 0.78)';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(36, 48, 952, 416);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Painted arrow & top line
+  ctx.fillStyle = 'rgba(255, 209, 102, 0.9)';
+  ctx.font = '800 54px "Outfit", sans-serif';
+  ctx.fillText('▲  SUPPORT ON  ▲', 512, 152);
+
+  ctx.fillStyle = 'rgba(248, 245, 236, 0.92)';
+  ctx.font = '800 66px "JetBrains Mono", monospace';
+  ctx.fillText('GITHUB/divyamsharma184', 512, 282);
+
+  ctx.fillStyle = 'rgba(255, 168, 76, 0.85)';
+  ctx.font = '700 32px "Outfit", sans-serif';
+  ctx.fillText('NH-44 ROADWAYS  ·  DRIVE SAFE', 512, 386);
+
+  // Subtle asphalt wear specks punched out so it blends naturally with tarmac
+  ctx.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 4200; i++) {
+    const x = Math.random() * 1024;
+    const y = Math.random() * 512;
+    ctx.fillStyle = `rgba(0,0,0,${0.12 + Math.random() * 0.25})`;
+    ctx.fillRect(x, y, 4, 3);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  return finalizeTexture(c, maxAniso, true);
+}
+
+function createMedianAdTexture(maxAniso: number): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 768;
+  const ctx = c.getContext('2d')!;
+
+  const g = ctx.createLinearGradient(0, 0, 0, 768);
+  g.addColorStop(0, '#ff6b35');
+  g.addColorStop(0.42, '#c02942');
+  g.addColorStop(1, '#181838');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 768);
+
+  ctx.strokeStyle = '#ffd369';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(14, 14, 484, 740);
+
+  drawGitHubBadge(ctx, 256, 170, 96);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd369';
+  ctx.font = '800 44px "Outfit", sans-serif';
+  ctx.fillText('SUPPORT ON', 256, 355);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 54px "JetBrains Mono", monospace';
+  ctx.fillText('GITHUB/', 256, 445);
+  ctx.fillStyle = '#7ef9ff';
+  ctx.font = '800 44px "JetBrains Mono", monospace';
+  ctx.fillText('divyamsharma184', 256, 518);
+
+  ctx.fillStyle = '#ffd369';
+  ctx.fillRect(46, 588, 420, 88);
+  ctx.fillStyle = '#16101c';
+  ctx.font = '800 32px "Outfit", sans-serif';
+  ctx.fillText('NH-44 OPEN SOURCE ★', 256, 644);
+
+  return finalizeTexture(c, maxAniso, true);
+}
+
+function createHighwayBillboardTextures(maxAniso: number): THREE.CanvasTexture[] {
+  const makeBoard = (drawFn: (ctx: CanvasRenderingContext2D) => void): THREE.CanvasTexture => {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 512;
+    const ctx = c.getContext('2d')!;
+    drawFn(ctx);
+    return finalizeTexture(c, maxAniso, true);
+  };
+
+  // Billboard 1: Hero Vibrant GitHub Support Hoarding (Saffron / Magenta / Royal Blue + Octocat)
+  const boardGitHub = makeBoard((ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 1024, 512);
+    g.addColorStop(0, '#140c36');
+    g.addColorStop(0.55, '#59104d');
+    g.addColorStop(1, '#d9480f');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    // Sunburst wedges from left badge
+    ctx.save();
+    ctx.translate(182, 256);
+    for (let i = 0; i < 16; i++) {
+      ctx.rotate(Math.PI / 8);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 209, 102, 0.09)' : 'rgba(0, 210, 211, 0.06)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(1100, -52);
+      ctx.lineTo(1100, 52);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Decorative gold & cyan double border
+    ctx.strokeStyle = '#ffd369';
+    ctx.lineWidth = 16;
+    ctx.strokeRect(14, 14, 996, 484);
+    ctx.strokeStyle = '#2ee6d6';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(30, 30, 964, 452);
+
+    drawGitHubBadge(ctx, 174, 256, 108);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffd369';
+    ctx.font = '800 50px "Outfit", sans-serif';
+    ctx.fillText('★  SUPPORT ON  ★', 322, 152);
+
+    ctx.font = '800 50px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#090612';
+    ctx.fillText('GITHUB/divyamsharma184', 326, 252);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('GITHUB/divyamsharma184', 322, 248);
+
+    ctx.fillStyle = '#00d2d3';
+    ctx.fillRect(322, 298, 636, 62);
+    ctx.fillStyle = '#0c1622';
+    ctx.font = '800 28px "Outfit", sans-serif';
+    ctx.fillText('STAR THE REPO · FOLLOW THE JOURNEY', 352, 339);
+
+    ctx.fillStyle = '#ffe5c4';
+    ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('NH-44 ROADWAYS 3D  ·  MADE WITH LOVE ON THE HIGHWAY', 322, 422);
+  });
+
+  // Billboard 2: Iconic Colorful Indian Highway Kadak Chai Hoarding
+  const boardChai = makeBoard((ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 1024, 512);
+    g.addColorStop(0, '#ff9f1c');
+    g.addColorStop(0.5, '#e71d36');
+    g.addColorStop(1, '#9d0208');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    // Cream diagonal poster panel
+    ctx.fillStyle = '#fff5e1';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(360, 0);
+    ctx.lineTo(290, 512);
+    ctx.lineTo(0, 512);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#ffbe0b';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(12, 12, 1000, 488);
+
+    // Illustrated terracotta kulhad chai cup + rising steam
+    ctx.fillStyle = '#b55228';
+    ctx.beginPath();
+    ctx.moveTo(94, 240);
+    ctx.lineTo(246, 240);
+    ctx.lineTo(216, 405);
+    ctx.lineTo(124, 405);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#d97236';
+    ctx.fillRect(88, 224, 164, 22);
+    ctx.fillStyle = '#6f3214';
+    ctx.beginPath();
+    ctx.ellipse(170, 224, 72, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rising aromatic steam curves
+    ctx.strokeStyle = '#e76f51';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    for (const sx of [132, 170, 208]) {
+      ctx.beginPath();
+      ctx.moveTo(sx, 200);
+      ctx.bezierCurveTo(sx - 20, 164, sx + 22, 134, sx, 94);
+      ctx.stroke();
+    }
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffec99';
+    ctx.font = '800 34px "Outfit", sans-serif';
+    ctx.fillText('असली ढाबा स्वाद  ·  24x7 FRESH', 375, 114);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 72px "Outfit", sans-serif';
+    ctx.fillText('KADAK CHAI', 375, 224);
+
+    ctx.fillStyle = '#ffbe0b';
+    ctx.font = '800 44px "Outfit", sans-serif';
+    ctx.fillText('SHARMA HIGHWAY TEA STALL', 375, 304);
+
+    ctx.fillStyle = '#1b1410';
+    ctx.fillRect(375, 354, 586, 68);
+    ctx.fillStyle = '#ffe184';
+    ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('NEXT STOP 2 KM  ·  GARAM SAMOSA & PARATHA', 396, 398);
+  });
+
+  // Billboard 3: Colorful Jaipur / Rajasthan Tourism Hoarding
+  const boardJaipur = makeBoard((ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 1024, 512);
+    g.addColorStop(0, '#c9184a');
+    g.addColorStop(0.55, '#ff4d6d');
+    g.addColorStop(1, '#ff8fa3');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    // Royal teal lower band & gold arches silhouette (Hawa Mahal inspired)
+    ctx.fillStyle = '#006d77';
+    ctx.fillRect(0, 352, 1024, 160);
+
+    ctx.fillStyle = '#ffd166';
+    for (let x = 58; x < 980; x += 112) {
+      ctx.beginPath();
+      ctx.arc(x, 352, 42, Math.PI, 0);
+      ctx.lineTo(x + 42, 352);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#800f2f';
+      ctx.beginPath();
+      ctx.arc(x, 352, 26, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#ffd166';
+    }
+
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(14, 14, 996, 484);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff0c2';
+    ctx.font = '700 34px "Outfit", sans-serif';
+    ctx.fillText('पधारो म्हारे देश  ·  INCREDIBLE RAJASTHAN', 512, 98);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 84px "Outfit", sans-serif';
+    ctx.fillText('JAIPUR PINK CITY', 512, 206);
+
+    ctx.fillStyle = '#ffe5a0';
+    ctx.font = '700 36px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('HERITAGE  ·  FORTS  ·  COLOURS  ·  CULTURE', 512, 276);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 36px "JetBrains Mono", monospace';
+    ctx.fillText('NH-44 STRAIGHT AHEAD  ·  142 KM', 512, 442);
+  });
+
+  // Billboard 4: Bold Indian Highway Tyres & Heavy Transport Hoarding
+  const boardTyres = makeBoard((ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 1024, 512);
+    g.addColorStop(0, '#023e8a');
+    g.addColorStop(0.6, '#0077b6');
+    g.addColorStop(1, '#00b4d8');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    // Dynamic yellow speed stripe
+    ctx.fillStyle = '#ffb703';
+    ctx.beginPath();
+    ctx.moveTo(0, 344);
+    ctx.lineTo(1024, 286);
+    ctx.lineTo(1024, 512);
+    ctx.lineTo(0, 512);
+    ctx.closePath();
+    ctx.fill();
+
+    // Illustrated heavy-duty tyre on right
+    ctx.save();
+    ctx.translate(822, 246);
+    ctx.fillStyle = '#161a1d';
+    ctx.beginPath();
+    ctx.arc(0, 0, 142, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffbe0b';
+    ctx.lineWidth = 10;
+    ctx.setLineDash([22, 14]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 122, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#d90429';
+    ctx.beginPath();
+    ctx.arc(0, 0, 68, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#edf2f4';
+    ctx.beginPath();
+    ctx.arc(0, 0, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 12;
+    ctx.strokeRect(14, 14, 996, 484);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#90e0ef';
+    ctx.font = '700 32px "Outfit", sans-serif';
+    ctx.fillText('INDIA’S NO. 1 HIGHWAY GRIP', 58, 106);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 78px "Outfit", sans-serif';
+    ctx.fillText('SHER-E-ROAD', 58, 206);
+    ctx.fillStyle = '#ffbe0b';
+    ctx.font = '800 54px "Outfit", sans-serif';
+    ctx.fillText('HEAVY DUTY TYRES', 58, 282);
+
+    ctx.fillStyle = '#141414';
+    ctx.font = '800 34px "Outfit", sans-serif';
+    ctx.fillText('हर मोड़ पर पक्का भरोसा  ·  ALL INDIA SERVICE', 58, 434);
+  });
+
+  // Billboard 5: Retro 90s Bollywood Cassette Radio + GitHub Support Hoarding
+  const boardRetroFm = makeBoard((ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 1024, 512);
+    g.addColorStop(0, '#06d6a0');
+    g.addColorStop(0.45, '#118ab2');
+    g.addColorStop(1, '#7209b7');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    // Colorful retro halftone stripes
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+    for (let y = 32; y < 380; y += 36) {
+      ctx.fillRect(0, y, 1024, 10);
+    }
+
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(14, 14, 996, 484);
+
+    // Retro cassette illustration on left
+    ctx.fillStyle = '#1b1d24';
+    ctx.fillRect(58, 106, 280, 180);
+    ctx.strokeStyle = '#ffbe0b';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(58, 106, 280, 180);
+    ctx.fillStyle = '#ef476f';
+    ctx.fillRect(78, 126, 240, 54);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 24px "Outfit", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('90s GOLDEN HITS', 198, 162);
+    for (const rx of [138, 258]) {
+      ctx.fillStyle = '#fff5e4';
+      ctx.beginPath();
+      ctx.arc(rx, 232, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1b1d24';
+      ctx.beginPath();
+      ctx.arc(rx, 232, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fff3b0';
+    ctx.font = '800 36px "Outfit", sans-serif';
+    ctx.fillText('NON-STOP HIGHWAY CLASSICS', 376, 134);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 72px "Outfit", sans-serif';
+    ctx.fillText('ROADWAYS FM', 376, 224);
+
+    ctx.fillStyle = '#ffbe0b';
+    ctx.font = '700 30px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('TAP DRIVER FOR NEXT SONG · STEREO FOR VOLUME', 376, 286);
+
+    // Bright bottom GitHub support ribbon
+    ctx.fillStyle = '#120c24';
+    ctx.fillRect(36, 366, 952, 98);
+    ctx.strokeStyle = '#ffbe0b';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(36, 366, 952, 98);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '800 44px "JetBrains Mono", monospace';
+    ctx.fillText('SUPPORT ON GITHUB/divyamsharma184', 512, 430);
+  });
+
+  return [boardGitHub, boardChai, boardJaipur, boardTyres, boardRetroFm];
 }
 
 function createDhabaSignTexture(maxAniso: number): THREE.CanvasTexture {
@@ -770,6 +1305,10 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   const cassetteDeckMap = createCassetteDeckTexture(maxAnisotropy);
   const gaugeClusterMap = createGaugeClusterTexture(maxAnisotropy);
   const truckBackArtMap = createTruckBackArtTexture(maxAnisotropy);
+  const truckSideAdMap = createTruckSideAdTexture(maxAnisotropy);
+  const roadAdStencilMap = createRoadAdStencilTexture(maxAnisotropy);
+  const medianAdMap = createMedianAdTexture(maxAnisotropy);
+  const billboardMaps = createHighwayBillboardTextures(maxAnisotropy);
   const dhabaSignMap = createDhabaSignTexture(maxAnisotropy);
   const milestoneMap = createMilestoneTexture(maxAnisotropy);
   const gantrySignMap = createGantrySignTexture(maxAnisotropy);
@@ -790,6 +1329,10 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     cassetteDeckMap,
     gaugeClusterMap,
     truckBackArtMap,
+    truckSideAdMap,
+    roadAdStencilMap,
+    medianAdMap,
+    ...billboardMaps,
     dhabaSignMap,
     milestoneMap,
     gantrySignMap,
@@ -811,6 +1354,10 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     cassetteDeckMap,
     gaugeClusterMap,
     truckBackArtMap,
+    truckSideAdMap,
+    roadAdStencilMap,
+    medianAdMap,
+    billboardMaps,
     dhabaSignMap,
     milestoneMap,
     gantrySignMap,

@@ -350,22 +350,53 @@ export function createHighwayWorld(textures: ProceduralTextureSet): HighwayWorld
 
   const TREE_PAIRS = 26;
   const TREE_SPACING = 10.2;
+  const ROADSIDE_LOOP = TREE_PAIRS * TREE_SPACING;
+
+  const billboardPlacements: Array<{ texIndex: number; baseX: number; z: number; rotY: number; side: 'left' | 'right' }> = [
+    { texIndex: 0, baseX: -10.8, z: -56, rotY: 0.28, side: 'left' },   // Hero SUPPORT ON GITHUB/divyamsharma184
+    { texIndex: 1, baseX: 15.6, z: -102, rotY: -0.34, side: 'right' }, // Kadak Chai
+    { texIndex: 2, baseX: -11.0, z: -154, rotY: 0.26, side: 'left' },  // Jaipur Pink City
+    { texIndex: 3, baseX: 15.8, z: -202, rotY: -0.34, side: 'right' }, // Sher-E-Road Tyres
+    { texIndex: 4, baseX: -10.8, z: -248, rotY: 0.28, side: 'left' },  // Retro Roadways FM + GitHub Support
+  ];
+
+  // Clear trees & poles in front of (and right behind) each billboard along the looping highway
+  const isInBillboardSightline = (propZ: number, side: 'left' | 'right'): boolean => {
+    for (const bp of billboardPlacements) {
+      if (bp.side !== side) continue;
+      const rawDz = propZ - bp.z;
+      const wrappedDz =
+        (((rawDz % ROADSIDE_LOOP) + ROADSIDE_LOOP * 1.5) % ROADSIDE_LOOP) - ROADSIDE_LOOP * 0.5;
+      // wrappedDz > 0 means closer to the bus (directly in front of the billboard)
+      if (wrappedDz >= -14 && wrappedDz <= 42) {
+        return true;
+      }
+    }
+    return false;
+  };
+
   for (let i = 0; i < TREE_PAIRS; i++) {
     const z = 16 - i * TREE_SPACING;
 
-    const leftX = -8.8 - (i % 3) * 1.4;
-    const leftTree = createNeemTree(i * 3 + 1);
-    leftTree.position.set(leftX, 0, z);
-    group.add(leftTree);
-    roadsideProps.push({ mesh: leftTree, baseX: leftX, baseRotY: 0, z });
+    if (!isInBillboardSightline(z, 'left')) {
+      const leftX = -8.8 - (i % 3) * 1.4;
+      const leftTree = createNeemTree(i * 3 + 1);
+      leftTree.position.set(leftX, 0, z);
+      group.add(leftTree);
+      roadsideProps.push({ mesh: leftTree, baseX: leftX, baseRotY: 0, z });
+    }
 
-    const rightX = 16.2 + (i % 3) * 1.6;
-    const rightTree = createNeemTree(i * 5 + 2);
-    rightTree.position.set(rightX, 0, z - 4.5);
-    group.add(rightTree);
-    roadsideProps.push({ mesh: rightTree, baseX: rightX, baseRotY: 0, z: z - 4.5 });
+    const rightZ = z - 4.5;
+    if (!isInBillboardSightline(rightZ, 'right')) {
+      const rightX = 16.2 + (i % 3) * 1.6;
+      const rightTree = createNeemTree(i * 5 + 2);
+      rightTree.position.set(rightX, 0, rightZ);
+      group.add(rightTree);
+      roadsideProps.push({ mesh: rightTree, baseX: rightX, baseRotY: 0, z: rightZ });
+    }
 
-    if (i % 3 === 0) {
+    const poleZ = z - 2;
+    if (i % 3 === 0 && !isInBillboardSightline(poleZ, 'left')) {
       const poleGroup = new THREE.Group();
       const post = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.18, 8.2, 0.18)), poleMat);
       post.position.y = 4.1;
@@ -373,9 +404,9 @@ export function createHighwayWorld(textures: ProceduralTextureSet): HighwayWorld
       const crossArm = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.4, 0.1, 0.1)), poleMat);
       crossArm.position.y = 7.6;
       poleGroup.add(crossArm);
-      poleGroup.position.set(-6.9, 0, z - 2);
+      poleGroup.position.set(-6.9, 0, poleZ);
       group.add(poleGroup);
-      roadsideProps.push({ mesh: poleGroup, baseX: -6.9, baseRotY: 0, z: z - 2 });
+      roadsideProps.push({ mesh: poleGroup, baseX: -6.9, baseRotY: 0, z: poleZ });
     }
 
     if (i % 5 === 2) {
@@ -470,6 +501,162 @@ export function createHighwayWorld(textures: ProceduralTextureSet): HighwayWorld
   roadsideProps.push({ mesh: gantryGroup, baseX: 0, baseRotY: 0, z: -182 });
 
   // ============================================================================
+  // 4B. PAINTED ROAD SURFACE ADS, MEDIAN AD KIOSKS & COLORFUL HIGHWAY BILLBOARDS
+  // ============================================================================
+  const billboardFaceMats: THREE.MeshStandardMaterial[] = [];
+
+  // 1) Painted Thermo-Plastic Road Surface Ad Stencils ("SUPPORT ON GITHUB/divyamsharma184")
+  const roadStencilMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      map: textures.roadAdStencilMap,
+      emissiveMap: textures.roadAdStencilMap,
+      emissive: new THREE.Color(0xffe19c),
+      emissiveIntensity: 0.08,
+      transparent: true,
+      roughness: 0.88,
+      metalness: 0.02,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    }),
+  );
+  const roadStencilGeo = trackGeo(new THREE.PlaneGeometry(6.8, 3.6));
+  roadStencilGeo.rotateX(-Math.PI / 2);
+
+  for (const rz of [-34, -124, -214]) {
+    const decal = new THREE.Mesh(roadStencilGeo, roadStencilMat);
+    decal.position.set(-1.7, 0.032, rz);
+    group.add(decal);
+    roadsideProps.push({ mesh: decal, baseX: -1.7, baseRotY: 0, z: rz });
+  }
+
+  // 2) Center-Median Backlit Ad Kiosks ("SUPPORT ON GITHUB/divyamsharma184")
+  const medianAdMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      map: textures.medianAdMap,
+      emissiveMap: textures.medianAdMap,
+      emissive: new THREE.Color(0xffe2b8),
+      emissiveIntensity: 0.25,
+      roughness: 0.35,
+      metalness: 0.08,
+    }),
+  );
+  const medianPoleGeo = trackGeo(new THREE.CylinderGeometry(0.08, 0.1, 3.4, 10));
+  const medianBoxGeo = trackGeo(new THREE.BoxGeometry(1.36, 1.98, 0.18));
+  const medianFaceGeo = trackGeo(new THREE.PlaneGeometry(1.26, 1.88));
+
+  for (const mz of [-64, -152, -236]) {
+    const kiosk = new THREE.Group();
+    const pole = new THREE.Mesh(medianPoleGeo, gantrySteelMat);
+    pole.position.y = 1.7;
+    kiosk.add(pole);
+
+    const frame = new THREE.Mesh(medianBoxGeo, gantrySteelMat);
+    frame.position.set(0, 2.75, 0);
+    kiosk.add(frame);
+
+    const face = new THREE.Mesh(medianFaceGeo, medianAdMat);
+    face.position.set(0, 2.75, 0.098);
+    kiosk.add(face);
+
+    kiosk.position.set(3.55, 0, mz);
+    kiosk.rotation.y = -0.22;
+    group.add(kiosk);
+    roadsideProps.push({ mesh: kiosk, baseX: 3.55, baseRotY: -0.22, z: mz });
+  }
+
+  // 3) 5 Colorful & Immersive Multi-Part Indian Highway Hoardings (Billboards)
+  const hoardingSteelMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x3b4046, roughness: 0.56, metalness: 0.72 }),
+  );
+  const concretePlinthMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x8e867c, roughness: 0.94, metalness: 0.02 }),
+  );
+  const floodBulbMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xfff4d4,
+      emissive: new THREE.Color(0xffd27d),
+      emissiveIntensity: 1.4,
+    }),
+  );
+
+  const plinthGeo = trackGeo(new THREE.BoxGeometry(4.4, 0.65, 1.2));
+  const stanchionGeo = trackGeo(new THREE.CylinderGeometry(0.22, 0.28, 5.2, 12));
+  const boardBackingGeo = trackGeo(new THREE.BoxGeometry(9.6, 4.85, 0.34));
+  const boardFaceGeo = trackGeo(new THREE.PlaneGeometry(9.28, 4.58));
+  const catwalkGeo = trackGeo(new THREE.BoxGeometry(9.8, 0.14, 0.92));
+  const lampArmGeo = trackGeo(new THREE.BoxGeometry(0.08, 0.08, 1.25));
+  const lampHoodGeo = trackGeo(new THREE.BoxGeometry(0.42, 0.16, 0.28));
+  const lampLensGeo = trackGeo(new THREE.PlaneGeometry(0.36, 0.18));
+
+  const createRoadsideBillboard = (tex: THREE.CanvasTexture): THREE.Group => {
+    const bg = new THREE.Group();
+
+    const plinth = new THREE.Mesh(plinthGeo, concretePlinthMat);
+    plinth.position.set(0, 0.32, 0);
+    bg.add(plinth);
+
+    for (const sx of [-2.4, 2.4]) {
+      const leg = new THREE.Mesh(stanchionGeo, hoardingSteelMat);
+      leg.position.set(sx, 2.6, 0);
+      bg.add(leg);
+    }
+
+    const backing = new THREE.Mesh(boardBackingGeo, hoardingSteelMat);
+    backing.position.set(0, 6.2, 0);
+    bg.add(backing);
+
+    const faceMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: new THREE.Color(0xfff1d6),
+        emissiveIntensity: 0.18,
+        roughness: 0.38,
+        metalness: 0.06,
+      }),
+    );
+    billboardFaceMats.push(faceMat);
+
+    const face = new THREE.Mesh(boardFaceGeo, faceMat);
+    face.position.set(0, 6.2, 0.185);
+    bg.add(face);
+
+    const catwalk = new THREE.Mesh(catwalkGeo, hoardingSteelMat);
+    catwalk.position.set(0, 3.68, 0.45);
+    bg.add(catwalk);
+
+    // Three overhead highway floodlights illuminating the billboard face at dusk & night
+    for (const lx of [-3.1, 0, 3.1]) {
+      const arm = new THREE.Mesh(lampArmGeo, hoardingSteelMat);
+      arm.position.set(lx, 8.76, 0.65);
+      bg.add(arm);
+
+      const hood = new THREE.Mesh(lampHoodGeo, hoardingSteelMat);
+      hood.position.set(lx, 8.68, 1.26);
+      hood.rotation.x = 0.45;
+      bg.add(hood);
+
+      const lens = new THREE.Mesh(lampLensGeo, floodBulbMat);
+      lens.position.set(lx, 8.6, 1.22);
+      lens.rotation.x = Math.PI / 2 + 0.45;
+      bg.add(lens);
+    }
+
+    return bg;
+  };
+
+  for (const bp of billboardPlacements) {
+    const tex = textures.billboardMaps[bp.texIndex];
+    if (!tex) continue;
+    const board = createRoadsideBillboard(tex);
+    board.position.set(bp.baseX, 0, bp.z);
+    board.rotation.y = bp.rotY;
+    group.add(board);
+    roadsideProps.push({ mesh: board, baseX: bp.baseX, baseRotY: bp.rotY, z: bp.z });
+  }
+
+  // ============================================================================
   // 5. COMPOSITE MULTI-PART INDIAN TATA TRUCKS ("HORN OK PLEASE") & TRAFFIC
   // ============================================================================
   const traffic: TrafficVehicle[] = [];
@@ -526,7 +713,24 @@ export function createHighwayWorld(textures: ProceduralTextureSet): HighwayWorld
       new THREE.MeshStandardMaterial({ color: cabHex, roughness: 0.42, metalness: 0.25 }),
     );
     const backArtMat = trackMat(
-      new THREE.MeshStandardMaterial({ map: textures.truckBackArtMap, roughness: 0.48, metalness: 0.12 }),
+      new THREE.MeshStandardMaterial({
+        map: textures.truckBackArtMap,
+        emissiveMap: textures.truckBackArtMap,
+        emissive: new THREE.Color(0xffe0b2),
+        emissiveIntensity: 0.12,
+        roughness: 0.46,
+        metalness: 0.12,
+      }),
+    );
+    const sideAdMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        map: textures.truckSideAdMap,
+        emissiveMap: textures.truckSideAdMap,
+        emissive: new THREE.Color(0xffe4bd),
+        emissiveIntensity: 0.14,
+        roughness: 0.44,
+        metalness: 0.12,
+      }),
     );
 
     const chassis = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.35, 0.32, 7.6)), tireMat);
@@ -541,6 +745,18 @@ export function createHighwayWorld(textures: ProceduralTextureSet): HighwayWorld
     const backArt = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(2.42, 2.28)), backArtMat);
     backArt.position.set(0, 2.05, 3.66);
     tg.add(backArt);
+
+    // Painted GitHub support advertisement banners on BOTH sides of every passing truck
+    const sideAdGeo = trackGeo(new THREE.PlaneGeometry(5.28, 2.02));
+    const rightSideAd = new THREE.Mesh(sideAdGeo, sideAdMat);
+    rightSideAd.position.set(1.255, 2.05, 0.85);
+    rightSideAd.rotation.y = Math.PI / 2;
+    tg.add(rightSideAd);
+
+    const leftSideAd = new THREE.Mesh(sideAdGeo, sideAdMat);
+    leftSideAd.position.set(-1.255, 2.05, 0.85);
+    leftSideAd.rotation.y = -Math.PI / 2;
+    tg.add(leftSideAd);
 
     const tarp = new THREE.Mesh(
       trackGeo(new THREE.CylinderGeometry(1.24, 1.24, 5.5, 12, 1, false, 0, Math.PI)),
@@ -692,9 +908,16 @@ export function createHighwayWorld(textures: ProceduralTextureSet): HighwayWorld
       beamPos.needsUpdate = true;
     }
 
-    // Night emissive glow boost on Dhaba, highway reflectors, gantry & oncoming truck headlights
+    // Night emissive glow boost on Dhaba, billboards, median ads, road stencils, reflectors & gantry
     dhabaSignMat.emissiveIntensity = 0.45 + cycle.nightFactor * 1.15;
     gantryBoardMat.emissiveIntensity = 0.08 + cycle.nightFactor * 0.42;
+    medianAdMat.emissiveIntensity = 0.2 + cycle.nightFactor * 0.82;
+    roadStencilMat.emissiveIntensity = 0.05 + cycle.nightFactor * 0.24;
+    floodBulbMat.emissiveIntensity = 0.7 + cycle.nightFactor * 2.8;
+    const boardEmissive = 0.14 + cycle.nightFactor * 0.68;
+    for (let i = 0; i < billboardFaceMats.length; i++) {
+      billboardFaceMats[i].emissiveIntensity = boardEmissive;
+    }
     reflectorMat.emissiveIntensity = 1.0 + cycle.nightFactor * 2.4;
     headlightHaloMat.opacity = 0.45 + cycle.nightFactor * 0.55;
 
@@ -721,8 +944,7 @@ export function createHighwayWorld(textures: ProceduralTextureSet): HighwayWorld
       p.mesh.rotation.y = p.baseRotY + getHighwayCurveYaw(p.z, curvature);
     }
 
-    // 4. Recycle roadside trees, utility poles, milestones, dhaba & NH-44 gantry along curve
-    const ROADSIDE_LOOP = TREE_PAIRS * TREE_SPACING;
+    // 4. Recycle roadside trees, utility poles, milestones, billboards, dhaba & NH-44 gantry along curve
     for (let i = 0; i < roadsideProps.length; i++) {
       const p = roadsideProps[i];
       p.z += travel;

@@ -509,6 +509,26 @@ export default function App() {
           </div>
         </section>
       </div>
+
+      {/* Subtle LinkedIn Corner Watermark */}
+      <a
+        href="https://www.linkedin.com/in/divyamsharma184/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Connect with Divyam Sharma on LinkedIn"
+        className={`fixed right-4 xl:right-5 z-20 flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[#f5e6d3]/85 hover:text-[#ffffff] bg-[#140e0a]/65 hover:bg-[#1a120d]/90 border border-[#f5d2a4]/15 hover:border-[#f5d2a4]/35 rounded-md transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5a623] whitespace-nowrap ${
+          dockVisible ? 'bottom-[152px] sm:bottom-[104px] xl:bottom-4' : 'bottom-4'
+        }`}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="w-3.5 h-3.5 fill-current text-[#38a3f1] shrink-0"
+          aria-hidden="true"
+        >
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+        </svg>
+        <span>in/divyamsharma184</span>
+      </a>
     </main>
   );
 }

@@ -1,0 +1,58 @@
+<p align="center">
+  <img src="./public/logo.svg" alt="NH-44 Roadways Logo" width="104" height="104" />
+</p>
+
+<h1 align="center">NH-44 Roadways — First-Person 3D Bus Ride</h1>
+
+<p align="center">
+  An interactive first-person 3D Indian roadways bus experience cruising down National Highway 44 with a classic 90s bus driver playlist, sweeping highway curves, and a slow 24-hour sunset-to-sunrise cycle.
+</p>
+
+<p align="center">
+  <a href="https://ais-pre-npp723h5uaaspb5tagmckc-963713693593.asia-east1.run.app">
+    <strong>Live Demo</strong>
+  </a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/divyamsharma184/Bus-Driver-Playlist-">
+    <strong>GitHub Repository</strong>
+  </a>
+</p>
+
+---
+
+## Features
+
+- **First-Person Indian Roadways Cabin (Three.js / WebGL):** Seated at the front-left passenger seat with a riveted roadways interior, split windshield sun-banner (`शुभ लाभ · ALL INDIA PERMIT · NH-44`), swaying marigold garland & nimbu-mirchi, dashboard brass shrine with flickering diya, spinning chrome cabin fan, fluttering window curtain, and quilted engine bonnet.
+- **Interactive Articulated Bus Driver:** Sculpted 3D driver in a woven khaki uniform with draped checkered gamcha, gold-rimmed aviators, and two-bone inverse-kinematics arms that grip the steering wheel through turns and reach over to the cassette deck when asked.
+- **Single-Button Song & Volume Control:** Click the primary button—or click directly on the bus driver or dashboard stereo—to switch to the next full-length song from *Indian Bus Driver's Playlist* (played start-to-finish via the YouTube IFrame Player API) and step up the cabin speaker volume alongside diesel engine ambience and passing highway air horns.
+- **Sweeping Curved Highway & Slow 24-Hour Cycle:** Real-time curved NH-44 tarmac, roadside neem trees, milestones, glowing roadside dhabas, overhead NH-44 gantry signs, and colorful `"HORN OK PLEASE"` Tata trucks—transitioning smoothly from Golden Sunset into Starlit Highway Night (with automatic warm bus headlights), Sunrise, and Bright Daylight.
+
+## Controls
+
+| Action | Input |
+| --- | --- |
+| Start / Next Song & Boost Volume | Click **Next Song & Boost Volume**, click the **3D Bus Driver / Stereo Deck**, or press `Space` |
+| Look Around Cabin | Move mouse / pointer across viewport |
+| Hide / Show Controls Dock | Click **Hide Controls** or press `H` |
+| Mute / Unmute Audio | Click top-right sound button |
+
+## Tech Stack
+
+- **3D Engine:** Three.js (`WebGLRenderer`, procedural PBR Canvas textures, custom GLSL sky dome shader, analytical 2-bone arm IK, software-WebGL guard)
+- **Audio:** YouTube IFrame Player API (full-length tracks with automatic fallback & advance) + Web Audio API (diesel engine, highway wind, mechanical cassette SFX, melodic air horn)
+- **Frontend:** React 19, TypeScript, Tailwind CSS v4, Vite
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser.
+
+To point the in-app GitHub button to your repository, set `VITE_GITHUB_URL` in `.env`:
+
+```bash
+VITE_GITHUB_URL="https://github.com/<your-username>/<your-repo>"
+```

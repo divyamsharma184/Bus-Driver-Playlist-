@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="NH-44 Roadways Logo">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e2849" />
+      <stop offset="55%" stop-color="#a84e42" />
+      <stop offset="100%" stop-color="#f2a63a" />
+    </linearGradient>
+    <linearGradient id="busBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5d7be" />
+      <stop offset="52%" stop-color="#e5d7be" />
+      <stop offset="52%" stop-color="#e58e26" />
+      <stop offset="60%" stop-color="#e58e26" />
+      <stop offset="60%" stop-color="#1b4978" />
+      <stop offset="100%" stop-color="#143659" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded emblem badge -->
+  <rect x="6" y="6" width="116" height="116" rx="24" fill="url(#sky)" stroke="#f2c894" stroke-width="3" />
+
+  <!-- Setting sun disc -->
+  <circle cx="64" cy="60" r="22" fill="#ffe19c" opacity="0.92" />
+
+  <!-- Road horizon silhouette -->
+  <path d="M8 94 L120 94 L120 100 Q120 120 100 120 L28 120 Q8 120 8 100 Z" fill="#1e1917" />
+  <line x1="64" y1="96" x2="64" y2="116" stroke="#f2c894" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" />
+
+  <!-- Classic Indian Roadways Bus front silhouette -->
+  <rect x="33" y="34" width="62" height="58" rx="9" fill="url(#busBody)" stroke="#14100d" stroke-width="2.5" />
+  <!-- Top green sun-banner -->
+  <rect x="38" y="38" width="52" height="7" rx="2" fill="#0e4d36" />
+  <!-- Split twin front windshields -->
+  <rect x="38" y="47" width="24" height="17" rx="2.5" fill="#1b2636" />
+  <rect x="66" y="47" width="24" height="17" rx="2.5" fill="#1b2636" />
+  <!-- Exterior wing mirrors -->
+  <rect x="27" y="49" width="4" height="12" rx="1.5" fill="#14100d" />
+  <rect x="97" y="49" width="4" height="12" rx="1.5" fill="#14100d" />
+  <!-- Headlights & front grille -->
+  <circle cx="43" cy="80" r="4.5" fill="#ffe599" stroke="#14100d" stroke-width="1.5" />
+  <circle cx="85" cy="80" r="4.5" fill="#ffe599" stroke="#14100d" stroke-width="1.5" />
+  <rect x="52" y="76" width="24" height="8" rx="2" fill="#182028" />
+  <line x1="54" y1="80" x2="74" y2="80" stroke="#9aa4b0" stroke-width="1.5" />
+  <!-- Tires -->
+  <rect x="39" y="92" width="11" height="7" rx="2" fill="#0d0b0a" />
+  <rect x="78" y="92" width="11" height="7" rx="2" fill="#0d0b0a" />
+</svg>

@@ -1,0 +1,6 @@
+{
+  "name": "NH-44 Roadways — First-Person Bus Ride",
+  "description": "Immersive 3D first-person ride in an Indian roadways bus with golden-hour highway scenery, classic truck-driver cassette melodies, and bus driver interaction.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -6,19 +6,19 @@ import {
 export type { PlaylistTrack };
 
 export const VOLUME_STEPS = [
+  { level: 0.25, label: 'Soft', percent: 25 },
   { level: 0.45, label: 'Low', percent: 45 },
   { level: 0.68, label: 'Cruise', percent: 68 },
   { level: 0.86, label: 'Loud', percent: 86 },
   { level: 1.0, label: 'Full Blast', percent: 100 },
 ] as const;
 
-const DRIVER_REACTIONS = [
-  'Driver nods and plays the next full track from the start',
-  'Driver reaches over, switches the song, and cranks up the volume',
-  'Driver smiles in the mirror and turns the stereo knob up',
-  'Driver taps the steering wheel and boosts the cabin speakers',
-  'Driver clicks in the next classic and raises the volume',
-  'Driver leans forward to tune the deck louder',
+const DRIVER_SONG_REACTIONS = [
+  'Driver nods and switches to the next song',
+  'Driver reaches over and flips to the next classic',
+  'Driver smiles in the mirror and queues the next track',
+  'Driver taps the wheel and changes the cassette track',
+  'Driver clicks in the next 90s highway hit',
 ];
 
 interface YTPlayerInstance {
@@ -115,7 +115,8 @@ export class TruckPlaylistAudio {
   private isStarted = false;
   private isMuted = false;
   private trackIndex = 0;
-  private volumeStepIndex = 1; // Starts at Cruise (68%)
+  private volumeStepIndex = 2; // Starts at Cruise (68%)
+  private stereoVolumeDir: 1 | -1 = 1;
   private onTrackAutoChange?: (track: PlaylistTrack, index: number) => void;
   private disposed = false;
 
@@ -165,7 +166,7 @@ export class TruckPlaylistAudio {
   }
 
   public getDriverReactionLine(): string {
-    return DRIVER_REACTIONS[this.trackIndex % DRIVER_REACTIONS.length];
+    return DRIVER_SONG_REACTIONS[this.trackIndex % DRIVER_SONG_REACTIONS.length];
   }
 
   private initYouTubePlayer(): void {
@@ -353,11 +354,11 @@ export class TruckPlaylistAudio {
   }
 
   /**
-   * Single-button interaction with the bus driver:
+   * Click Bus Driver (or Next Song button):
    * - First press: starts full-length YouTube song #1 from 0:00 + diesel bus ambience.
-   * - Subsequent presses: skips to the next full-length song from 0:00 AND boosts stereo volume!
+   * - Subsequent presses: skips to the next full-length song from 0:00 while keeping current volume!
    */
-  public async driverChangeSongAndBoostVolume(): Promise<{
+  public async driverNextSong(): Promise<{
     track: PlaylistTrack;
     trackIndex: number;
     volumeStep: (typeof VOLUME_STEPS)[number];
@@ -390,23 +391,126 @@ export class TruckPlaylistAudio {
 
     this.trackIndex = (this.trackIndex + 1) % SPOTIFY_PLAYLIST_TRACKS.length;
     this.candidateIndex = 0;
-    this.volumeStepIndex = (this.volumeStepIndex + 1) % VOLUME_STEPS.length;
 
-    const step = VOLUME_STEPS[this.volumeStepIndex];
     this.playCassetteClickSfx();
     this.playCurrentTrackFromStart();
-
-    if (this.volumeStepIndex === VOLUME_STEPS.length - 1) {
-      window.setTimeout(() => this.playIndianAirHorn(0.11), 540);
-    }
 
     return {
       track: this.getCurrentTrack(),
       trackIndex: this.trackIndex,
-      volumeStep: step,
+      volumeStep: this.getVolumeStep(),
       wasStart: false,
       driverLine: this.getDriverReactionLine(),
     };
+  }
+
+  private applyCurrentVolume(): void {
+    const step = VOLUME_STEPS[this.volumeStepIndex];
+    if (this.ytPlayer && this.ytReady) {
+      try {
+        this.ytPlayer.unMute();
+        this.ytPlayer.setVolume(step.percent);
+      } catch {
+        // Ignore transient player state
+      }
+    }
+  }
+
+  /**
+   * Adjust volume up (+1) or down (-1) on the CURRENT song without changing tracks.
+   */
+  public async changeVolume(delta: 1 | -1): Promise<{
+    volumeStep: (typeof VOLUME_STEPS)[number];
+    direction: 'up' | 'down' | 'min' | 'max';
+    wasStart: boolean;
+  }> {
+    this.initAmbientWebAudio();
+    if (this.ctx && this.ctx.state === 'suspended') {
+      await this.ctx.resume();
+    }
+
+    if (!this.isStarted) {
+      this.isStarted = true;
+      this.candidateIndex = 0;
+      this.playCassetteClickSfx();
+      this.playCurrentTrackFromStart();
+      return {
+        volumeStep: this.getVolumeStep(),
+        direction: delta > 0 ? 'up' : 'down',
+        wasStart: true,
+      };
+    }
+
+    if (this.isMuted) {
+      this.setMuted(false);
+    }
+
+    const prevIndex = this.volumeStepIndex;
+    const nextIndex = Math.max(0, Math.min(VOLUME_STEPS.length - 1, this.volumeStepIndex + delta));
+    this.volumeStepIndex = nextIndex;
+    if (nextIndex === VOLUME_STEPS.length - 1) {
+      this.stereoVolumeDir = -1;
+    } else if (nextIndex === 0) {
+      this.stereoVolumeDir = 1;
+    } else {
+      this.stereoVolumeDir = delta;
+    }
+
+    this.applyCurrentVolume();
+    this.playKnobClickSfx(delta > 0);
+
+    if (nextIndex === VOLUME_STEPS.length - 1 && prevIndex !== nextIndex) {
+      window.setTimeout(() => this.playIndianAirHorn(0.1), 420);
+    }
+
+    let direction: 'up' | 'down' | 'min' | 'max';
+    if (nextIndex === prevIndex) {
+      direction = delta > 0 ? 'max' : 'min';
+    } else {
+      direction = delta > 0 ? 'up' : 'down';
+    }
+
+    return {
+      volumeStep: VOLUME_STEPS[this.volumeStepIndex],
+      direction,
+      wasStart: false,
+    };
+  }
+
+  /**
+   * Click 3D Stereo Deck: smoothly increases volume up to 100%, then decreases down to 25%,
+   * always staying on the current song!
+   */
+  public async cycleStereoVolume(): Promise<{
+    volumeStep: (typeof VOLUME_STEPS)[number];
+    direction: 'up' | 'down' | 'min' | 'max';
+    wasStart: boolean;
+  }> {
+    if (!this.isStarted) {
+      return this.changeVolume(1);
+    }
+    if (this.volumeStepIndex >= VOLUME_STEPS.length - 1) {
+      this.stereoVolumeDir = -1;
+    } else if (this.volumeStepIndex <= 0) {
+      this.stereoVolumeDir = 1;
+    }
+    return this.changeVolume(this.stereoVolumeDir);
+  }
+
+  private playKnobClickSfx(isUp: boolean): void {
+    if (!this.ctx || !this.ambientMaster) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(isUp ? 360 : 250, now);
+    osc.frequency.exponentialRampToValueAtTime(isUp ? 540 : 160, now + 0.045);
+    g.gain.setValueAtTime(0.45, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+    osc.connect(g);
+    g.connect(this.ambientMaster);
+    osc.start(now);
+    osc.stop(now + 0.06);
   }
 
   public setMuted(muted: boolean): void {

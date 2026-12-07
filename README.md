@@ -28,15 +28,16 @@
 
 - **First-Person Indian Roadways Cabin (Three.js / WebGL):** Seated at the front-left passenger seat with a riveted roadways interior, split windshield sun-banner (`शुभ लाभ · ALL INDIA PERMIT · NH-44`), swaying marigold garland & nimbu-mirchi, dashboard brass shrine with flickering diya, spinning chrome cabin fan, fluttering window curtain, and quilted engine bonnet.
 - **Interactive Articulated Bus Driver:** Sculpted 3D driver in a woven khaki uniform with draped checkered gamcha, gold-rimmed aviators, and two-bone inverse-kinematics arms that grip the steering wheel through turns and reach over to the cassette deck when asked.
-- **Single-Button Song & Volume Control:** Click the primary button—or click directly on the bus driver or dashboard stereo—to switch to the next full-length song from *Indian Bus Driver's Playlist* (played start-to-finish via the YouTube IFrame Player API) and step up the cabin speaker volume alongside diesel engine ambience and passing highway air horns.
+- **Simple Tactile Controls & Mobile Gyroscope:** Tap the **3D Bus Driver** (or **Next Song**) to skip to the next full-length song from *Indian Bus Driver's Playlist*, tap the **3D Cassette Stereo** (or `-` / `+`) to raise or lower volume on the current song, and move your phone around with built-in **Gyroscope** support on mobile.
 - **Sweeping Curved Highway & Slow 24-Hour Cycle:** Real-time curved NH-44 tarmac, roadside neem trees, milestones, glowing roadside dhabas, overhead NH-44 gantry signs, and colorful `"HORN OK PLEASE"` Tata trucks—transitioning smoothly from Golden Sunset into Starlit Highway Night (with automatic warm bus headlights), Sunrise, and Bright Daylight.
 
 ## Controls
 
 | Action | Input |
 | --- | --- |
-| Start / Next Song & Boost Volume | Click **Next Song & Boost Volume**, click the **3D Bus Driver / Stereo Deck**, or press `Space` |
-| Look Around Cabin | Move mouse / pointer across viewport |
+| Start / Next Song | Click **3D Bus Driver**, click **Next Song**, or press `Space` |
+| Increase / Decrease Current Song Volume | Click **3D Stereo Deck**, click **`-` / `+`**, or press `ArrowDown` / `ArrowUp` |
+| Look Around Cabin (Desktop / Mobile) | Move mouse, drag screen, or enable **Gyro** on mobile phones |
 | Hide / Show Controls Dock | Click **Hide Controls** or press `H` |
 | Mute / Unmute Audio | Click top-right sound button |
 

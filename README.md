@@ -10,12 +10,16 @@
 
 <p align="center">
   <a href="https://ais-pre-npp723h5uaaspb5tagmckc-963713693593.asia-east1.run.app">
-    <strong>Live Demo</strong>
+    <strong>Live App</strong>
   </a>
   &nbsp;·&nbsp;
   <a href="https://github.com/divyamsharma184/Bus-Driver-Playlist-">
     <strong>GitHub Repository</strong>
   </a>
+</p>
+
+<p align="center">
+  <code>https://ais-pre-npp723h5uaaspb5tagmckc-963713693593.asia-east1.run.app</code>
 </p>
 
 ---
@@ -51,8 +55,8 @@ npm run dev
 
 Open `http://localhost:3000` in your browser.
 
-To point the in-app GitHub button to your repository, set `VITE_GITHUB_URL` in `.env`:
+To override the in-app GitHub button link, set `VITE_GITHUB_URL` in `.env`:
 
 ```bash
-VITE_GITHUB_URL="https://github.com/<your-username>/<your-repo>"
+VITE_GITHUB_URL="https://github.com/divyamsharma184/Bus-Driver-Playlist-"
 ```

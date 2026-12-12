@@ -1320,7 +1320,7 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   const seatRexineMap = createSeatRexineTexture(maxAnisotropy);
   const dustSpriteMap = createDustSpriteTexture(maxAnisotropy);
 
-  const all = [
+  const all: THREE.Texture[] = [
     asphalt.map,
     asphalt.roughness,
     sunBannerMap,

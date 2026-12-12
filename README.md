@@ -2,10 +2,10 @@
   <img src="./public/logo.svg" alt="NH-44 Roadways Logo" width="104" height="104" />
 </p>
 
-<h1 align="center">NH-44 Roadways — First-Person 3D Bus Ride</h1>
+<h1 align="center">NH-44 Roadways — 3D Indian Bus Ride &amp; Bus Driver Songs Playlist</h1>
 
 <p align="center">
-  An interactive first-person 3D Indian roadways bus experience cruising down National Highway 44 with a classic 90s bus driver playlist, sweeping highway curves, and a slow 24-hour sunset-to-sunrise cycle.
+  Take an interactive first-person 3D Indian roadways bus ride down National Highway 44 with 30 classic 90s bus driver songs, truck driver Hindi hits (Kumar Sanu, Alka Yagnik, Udit Narayan, Kishore Kumar), sweeping highway curves, mobile gyroscope, and a slow 24-hour sunset-to-sunrise cycle.
 </p>
 
 <p align="center">

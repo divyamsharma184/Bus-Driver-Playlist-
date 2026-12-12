@@ -1,6 +1,6 @@
 {
   "name": "NH-44 Roadways — First-Person Bus Ride",
-  "description": "Immersive 3D first-person ride in an Indian roadways bus with golden-hour highway scenery, classic truck-driver cassette melodies, and bus driver interaction.",
+  "description": "Take a 3D Indian roadways bus ride on NH-44 with classic 90s bus driver songs, truck driver Hindi hits, Kumar Sanu & Alka Yagnik melodies, and interactive stereo.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

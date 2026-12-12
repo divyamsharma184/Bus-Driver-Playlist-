@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nh-44-roadways-first-person-bus-ride-90968592105.asia-east1.run.app/sitemap.xml
